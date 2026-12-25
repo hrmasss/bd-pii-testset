@@ -157,7 +157,7 @@ A mark only counts while the text it was made on is unchanged.
 
 ## Licence and credit
 
-Code is MIT, see `LICENSE`. Data is [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+Code is MIT, see `LICENSE`. Data is [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), see `data/LICENCE.md`.
 
 The data format, label names, labelling rules and scorer are from
 [IndicPIIDetX](https://huggingface.co/datasets/CobuildX-AI/IndicPIIDetX) v0.1 by Deepak Anandh, Sudalai
