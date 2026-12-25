@@ -39,7 +39,7 @@ Where a shape is not confirmed by an official source, this page says so.
   random 2 digit district code (not checked against the real list of codes), one office type digit from the
   slide, and 10 random digits.
 - The Canadian Immigration and Refugee Board quotes Bangladeshi missions asking for the "17-digit birth
-  registration number": [response BGD201968.E](https://irb-cisr.gc.ca/en/country-information/rir/Pages/index.aspx?doc=459131&pls=1).
+  registration number": [response BGD202460.E](https://irb-cisr.gc.ca/en/country-information/rir/Pages/index.aspx?doc=459131&pls=1).
 
 ## TIN
 
