@@ -1,11 +1,12 @@
 """The regex baseline and the clean-up applied to every detector's output."""
+
 from bdpii import detect
 
 run, _ = detect.regex()
 
 
 def found(text):
-    return [(text[s["start"]:s["end"]], s["label"]) for s in detect.tidy(text, run(text))]
+    return [(text[s["start"] : s["end"]], s["label"]) for s in detect.tidy(text, run(text))]
 
 
 def test_regex_baseline_shapes():
@@ -13,9 +14,11 @@ def test_regex_baseline_shapes():
     assert found("মোবাইল ০১৭১২৩৪৫৬৭৮ এ") == [("০১৭১২৩৪৫৬৭৮", "PHONE")]
     assert found("NID ১২৩ ৪৫৬ ৭৮৯০") == [("১২৩ ৪৫৬ ৭৮৯০", "NATIONAL_ID")]
     assert found("19901234567890123, 123456789012, AB1234567") == [
-        ("19901234567890123", "NATIONAL_ID"), ("123456789012", "TAX_ID"), ("AB1234567", "PASSPORT")]
-    assert found("a/c 1234-5678-90123 and 12345678901234") == [
-        ("1234-5678-90123", "BANK_ACCOUNT"), ("12345678901234", "BANK_ACCOUNT")]
+        ("19901234567890123", "NATIONAL_ID"),
+        ("123456789012", "TAX_ID"),
+        ("AB1234567", "PASSPORT"),
+    ]
+    assert found("a/c 1234-5678-90123 and 12345678901234") == [("1234-5678-90123", "BANK_ACCOUNT"), ("12345678901234", "BANK_ACCOUNT")]
 
 
 def test_regex_baseline_leaves_other_numbers_alone():

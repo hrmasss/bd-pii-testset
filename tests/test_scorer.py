@@ -1,4 +1,5 @@
 """The IndicPIIDetX scorer, on small cases worked out by hand, with this set's seven labels."""
+
 import sys
 
 from bdpii.generate import ROOT
@@ -8,11 +9,19 @@ sys.path.insert(0, str(ROOT / "third_party" / "indicpiidetx"))
 import score as indic  # noqa: E402
 
 TEXT = "Rahim, NID 1234567890, call 01712345678"
-GOLD = [{"id": "a", "text": TEXT, "pii_free": False, "spans": [
-    {"start": 0, "end": 5, "label": "PERSON"},
-    {"start": 11, "end": 21, "label": "NATIONAL_ID", "id_type": "nid"},
-    {"start": 28, "end": 39, "label": "PHONE"}]},
-    {"id": "b", "text": "Order 1234567890 on 12/03/2025", "pii_free": True, "spans": []}]
+GOLD = [
+    {
+        "id": "a",
+        "text": TEXT,
+        "pii_free": False,
+        "spans": [
+            {"start": 0, "end": 5, "label": "PERSON"},
+            {"start": 11, "end": 21, "label": "NATIONAL_ID", "id_type": "nid"},
+            {"start": 28, "end": 39, "label": "PHONE"},
+        ],
+    },
+    {"id": "b", "text": "Order 1234567890 on 12/03/2025", "pii_free": True, "spans": []},
+]
 
 
 def run(spans_a, spans_b=()):

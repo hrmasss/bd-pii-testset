@@ -6,6 +6,7 @@ uv run python -m bdpii.check
 import json
 import re
 import sys
+from collections import Counter
 
 from bdpii.generate import DATA
 from bdpii.values import to_western_digits
@@ -75,7 +76,25 @@ def problems(records):
     return found
 
 
+def summary(records):
+    """The counts quoted in the dataset card."""
+    spans = [(r, s) for r in records for s in r["spans"]]
+    counts = {
+        "texts": Counter(r["form"] for r in records),
+        "texts with look-alikes only": Counter(r["form"] for r in records if r["pii_free"]),
+        "document types": Counter(r["document_type"] for r in records),
+        "Bangla script texts by digits": Counter(r["digits"] for r in records if r["form"] == "bangla"),
+        "labelled values": Counter(s["label"] + (f" ({s['id_type']})" if "id_type" in s else "") for _, s in spans),
+        "labelled values in Bangla digits": Counter(s["label"] for _, s in spans if s["text"] != to_western_digits(s["text"])),
+        "hand checked": Counter(str(r["human_checked"]) for r in records),
+    }
+    lines = [f"{len(records)} texts, {len(spans)} labelled values, {len({r['template'] for r in records})} templates"]
+    lines += [f"{title}: " + ", ".join(f"{k} {v}" for k, v in sorted(c.items())) for title, c in counts.items()]
+    return "\n".join(lines)
+
+
 if __name__ == "__main__":
-    issues = problems(read())
-    print("\n".join(issues) if issues else "data file is sound")
+    records = read()
+    issues = problems(records)
+    print("\n".join(issues) if issues else "data file is sound\n" + summary(records))
     sys.exit(1 if issues else 0)

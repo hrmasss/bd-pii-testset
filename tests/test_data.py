@@ -1,4 +1,5 @@
 """Format checks on the committed data file, and that the generator still reproduces it."""
+
 import json
 import random
 
@@ -37,13 +38,22 @@ def test_fill_puts_bangla_endings_outside_the_name():
     name = spans[0]["text"]
     ending = "র" if name[-1] in generate.BANGLA_VOWEL_ENDINGS else "ের"
     assert text == f"{name}{ending} বই, {name}কে দাও"
-    assert [text[s["start"]:s["end"]] for s in spans] == [name, name]
+    assert [text[s["start"] : s["end"]] for s in spans] == [name, name]
 
 
 def test_marks_only_apply_to_an_unchanged_text():
     records = generate.build()[:2]
-    marks = [{"id": r["id"], "text": r["text"], "spans_ok": [True] * len(r["spans"]), "span_missing": False,
-              "reads_unnatural": False, "note": ""} for r in records]
+    marks = [
+        {
+            "id": r["id"],
+            "text": r["text"],
+            "spans_ok": [True] * len(r["spans"]),
+            "span_missing": False,
+            "reads_unnatural": False,
+            "note": "",
+        }
+        for r in records
+    ]
     marks[1]["text"] += " edited"
     generate.apply_marks(records, marks)
     assert [r["human_checked"] for r in records] == [True, False]
