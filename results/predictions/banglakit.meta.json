@@ -1,0 +1,6 @@
+{
+ "banglakit": "0.1.0",
+ "settings": "scan(text), locale bn-BD, min_confidence low (defaults)",
+ "texts": 756,
+ "seconds": 0.0
+}

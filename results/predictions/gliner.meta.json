@@ -1,0 +1,17 @@
+{
+ "model": "urchade/gliner_multi_pii-v1",
+ "threshold": 0.5,
+ "prompts": [
+  "person",
+  "phone number",
+  "address",
+  "national id number",
+  "birth registration number",
+  "tax identification number",
+  "passport number",
+  "bank account number"
+ ],
+ "gliner": "0.2.31",
+ "texts": 756,
+ "seconds": 77.8
+}

@@ -14,6 +14,7 @@ dev = ["pytest>=8", "ruff>=0.8"]
 detectors = [
     "presidio-analyzer",
     "gliner",
+    "protobuf",  # needed by transformers to read the tokenizer of the GLiNER model
     "transformers",
     "torch",
 ]
