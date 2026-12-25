@@ -1,0 +1,44 @@
+[project]
+name = "bd-pii-testset"
+version = "0.1.0"
+description = "Bangladeshi text with invented personal data, for testing PII detectors"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+dependencies = []
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.8"]
+# Only needed to re-run the detectors. Two more installs are in the README:
+# the spaCy model Presidio uses, and banglakit, which is not on PyPI.
+detectors = [
+    "presidio-analyzer",
+    "gliner",
+    "transformers",
+    "torch",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.ruff]
+line-length = 140
+extend-exclude = ["third_party"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+"bdpii/templates.py" = ["E501"]  # the texts are data, kept one per line
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
