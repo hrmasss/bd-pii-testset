@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>bd-pii-testset hand check</title>
+<style>
+  body { font: 16px/1.5 system-ui, "Noto Sans Bengali", sans-serif; max-width: 860px; margin: 1.5rem auto; padding: 0 1rem; color: #1a1a1a; }
+  header, .row, footer { display: flex; gap: .6rem; align-items: center; flex-wrap: wrap; }
+  header { justify-content: space-between; }
+  #meta { color: #555; font-size: .85rem; margin: 1rem 0 .3rem; }
+  #text { white-space: pre-wrap; font-size: 1.25rem; line-height: 2; border: 1px solid #ccc; border-radius: 6px; padding: 1rem; }
+  mark { border-radius: 4px; padding: 2px 3px; background: #d9ecff; }
+  mark.wrong { background: #ffd4d4; }
+  mark sup { font-size: .6rem; color: #333; margin-left: 3px; }
+  .span { padding: .35rem 0; border-bottom: 1px solid #eee; }
+  .span b { min-width: 9rem; font-size: .8rem; }
+  .span span { flex: 1; font-size: 1.05rem; }
+  button { font: inherit; padding: .35rem .8rem; border: 1px solid #888; border-radius: 6px; background: #fff; cursor: pointer; }
+  button.on.right { background: #cdeccd; } button.on.wrong { background: #ffd4d4; }
+  button.main { background: #1a1a1a; color: #fff; }
+  input[type=text] { font: inherit; flex: 1; padding: .3rem; }
+  footer { margin-top: 1rem; justify-content: space-between; }
+  .done { color: #18794e; } kbd { border: 1px solid #aaa; border-radius: 3px; padding: 0 4px; font-size: .8rem; }
+</style>
+</head>
+<body>
+<header>
+  <strong>Hand check</strong>
+  <span id="progress"></span>
+  <select id="form"><option value="">all forms</option><option>bangla</option><option>english</option><option>banglish</option></select>
+  <button id="export">Export marks</button>
+</header>
+<p id="load" hidden>Could not read ../data/bd_pii.jsonl. Pick the file: <input type="file" id="file" accept=".jsonl"></p>
+<main hidden>
+  <div id="meta"></div>
+  <div id="text"></div>
+  <div id="spans"></div>
+  <div class="row" style="margin-top:.8rem">
+    <label><input type="checkbox" id="missing"> a personal value is not labelled <kbd>m</kbd></label>
+    <label><input type="checkbox" id="unnatural"> does not read like a Bangladeshi wrote it <kbd>u</kbd></label>
+  </div>
+  <div class="row" style="margin-top:.5rem"><input type="text" id="note" placeholder="note (optional)"></div>
+  <footer>
+    <button id="prev">&larr; back</button>
+    <span>span number key <kbd>1</kbd>..<kbd>9</kbd> marks it wrong, <kbd>Enter</kbd> saves and goes on</span>
+    <button id="save" class="main">Save, next &rarr;</button>
+  </footer>
+</main>
+<script>
+// Marks live in this browser (localStorage) until exported. Nothing is sent anywhere.
+const KEY = "bd-pii-testset-marks";
+let records = [], marks = JSON.parse(localStorage.getItem(KEY) || "{}"), at = 0, current = null;
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;"}[c]));
+const visible = () => records.filter(r => !$("form").value || r.form === $("form").value);
+
+function start(text) {
+  records = text.trim().split("\n").map(line => JSON.parse(line));
+  $("load").hidden = true; document.querySelector("main").hidden = false;
+  const first = visible().findIndex(r => !marks[r.id]);
+  show(first < 0 ? 0 : first);
+}
+
+function show(i) {
+  const list = visible();
+  at = Math.max(0, Math.min(i, list.length - 1));
+  const r = list[at], old = marks[r.id];
+  // Offsets count code points, so slice an array of code points, not the UTF-16 string.
+  const chars = Array.from(r.text);
+  current = {id: r.id, text: r.text, spans_ok: old && old.text === r.text ? old.spans_ok.slice() : r.spans.map(() => true),
+             span_missing: !!(old && old.span_missing), reads_unnatural: !!(old && old.reads_unnatural), note: old ? old.note : ""};
+  $("meta").innerHTML = `${r.id} &middot; ${r.form} &middot; ${r.document_type} &middot; ${r.digits} digits` +
+    (r.pii_free ? " &middot; look-alikes only, nothing should be labelled" : "") + (old ? ' &middot; <span class="done">checked</span>' : "");
+  $("missing").checked = current.span_missing; $("unnatural").checked = current.reads_unnatural; $("note").value = current.note;
+  let html = "", pos = 0;
+  r.spans.forEach((s, n) => {
+    html += esc(chars.slice(pos, s.start).join("")) + `<mark data-n="${n}">${esc(chars.slice(s.start, s.end).join(""))}<sup>${n + 1} ${s.label}</sup></mark>`;
+    pos = s.end;
+  });
+  $("text").innerHTML = html + esc(chars.slice(pos).join(""));
+  $("spans").innerHTML = r.spans.map((s, n) => `<div class="row span"><b>${n + 1}. ${s.label}${s.id_type ? " (" + s.id_type + ")" : ""}</b>
+    <span>${esc(s.text)}</span><button class="right" data-n="${n}" data-ok="1">right</button><button class="wrong" data-n="${n}" data-ok="">wrong</button></div>`).join("");
+  paint();
+  const checked = records.filter(x => marks[x.id]).length;
+  $("progress").textContent = `${at + 1} of ${list.length} shown, ${checked} of ${records.length} checked`;
+}
+
+function paint() {
+  document.querySelectorAll("#spans button").forEach(b => b.classList.toggle("on", !!b.dataset.ok === current.spans_ok[+b.dataset.n]));
+  document.querySelectorAll("mark").forEach(m => m.classList.toggle("wrong", !current.spans_ok[+m.dataset.n]));
+}
+
+function save() {
+  current.span_missing = $("missing").checked; current.reads_unnatural = $("unnatural").checked; current.note = $("note").value;
+  marks[current.id] = current;
+  localStorage.setItem(KEY, JSON.stringify(marks));
+  show(at + 1);
+}
+
+$("spans").onclick = e => { if (e.target.dataset.n) { current.spans_ok[+e.target.dataset.n] = !!e.target.dataset.ok; paint(); } };
+$("save").onclick = save;
+$("prev").onclick = () => show(at - 1);
+$("form").onchange = () => show(0);
+$("export").onclick = () => {
+  const blob = new Blob([JSON.stringify({exported_at: new Date().toISOString(), marks: Object.values(marks)}, null, 1)], {type: "application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = "marks.json"; a.click();
+};
+document.onkeydown = e => {
+  if (e.target === $("note") && e.key !== "Enter") return;
+  if (e.key === "Enter") { e.preventDefault(); save(); }
+  else if (e.key === "ArrowLeft") show(at - 1);
+  else if (e.key === "ArrowRight") show(at + 1);
+  else if (e.key === "m") $("missing").click();
+  else if (e.key === "u") $("unnatural").click();
+  else if (/^[1-9]$/.test(e.key) && +e.key <= current.spans_ok.length) { current.spans_ok[e.key - 1] = !current.spans_ok[e.key - 1]; paint(); }
+};
+$("file").onchange = e => e.target.files[0].text().then(start);
+fetch("../data/bd_pii.jsonl").then(r => r.ok ? r.text() : Promise.reject()).then(start).catch(() => { $("load").hidden = false; });
+</script>
+</body>
+</html>
