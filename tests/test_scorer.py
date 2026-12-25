@@ -57,7 +57,7 @@ def test_two_pieces_of_one_span_count_once():
 def test_look_alike_text_is_flagged_by_an_id_label_but_not_by_a_date_label():
     assert run([], [{"start": 6, "end": 16, "label": "NATIONAL_ID"}])["pii_free"]["flagged"] == 1
     assert run([], [{"start": 20, "end": 30, "label": "DATE"}])["pii_free"]["flagged"] == 0  # DATE is outside the view
-    assert run([], [{"start": 20, "end": 30, "label": "DATE_TIME"}])["pii_free"]["flagged"] == 1  # an unmapped tool label
+    assert run([], [{"start": 6, "end": 16, "label": "OTHER:US_DRIVER_LICENSE"}])["pii_free"]["flagged"] == 1  # a tool's own label
 
 
 def test_id_type_recall():

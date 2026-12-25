@@ -1,0 +1,7 @@
+{
+ "presidio-analyzer": "2.2.366",
+ "spacy": "3.8.21",
+ "en_core_web_lg": "3.8.0",
+ "texts": 756,
+ "seconds": 3.7
+}

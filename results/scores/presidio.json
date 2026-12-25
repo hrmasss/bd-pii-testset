@@ -1,0 +1,347 @@
+{
+ "view": "PERSON,PHONE,ADDRESS,BANK_ACCOUNT,PASSPORT,NATIONAL_ID,TAX_ID",
+ "labels": [
+  "PERSON",
+  "PHONE",
+  "ADDRESS",
+  "BANK_ACCOUNT",
+  "PASSPORT",
+  "NATIONAL_ID",
+  "TAX_ID"
+ ],
+ "documents": 756,
+ "documents_with_predictions": 756,
+ "ignored_prediction_ids": 0,
+ "overlap_typed": {
+  "p": 0.3944,
+  "r": 0.4206,
+  "f1": 0.4071,
+  "tp": 577,
+  "n_pred": 1463,
+  "n_gold": 1372
+ },
+ "overlap_untyped": {
+  "p": 0.5383,
+  "r": 0.6297,
+  "f1": 0.5805,
+  "tp": 864,
+  "n_pred": 1605,
+  "n_gold": 1372
+ },
+ "exact_typed": {
+  "p": 0.2939,
+  "r": 0.3134,
+  "f1": 0.3034,
+  "tp": 430,
+  "n_pred": 1463,
+  "n_gold": 1372
+ },
+ "exact_untyped": {
+  "p": 0.4118,
+  "r": 0.4818,
+  "f1": 0.4441,
+  "tp": 661,
+  "n_pred": 1605,
+  "n_gold": 1372
+ },
+ "macro_f1": 0.3268,
+ "per_label": {
+  "PERSON": {
+   "p": 0.3503,
+   "r": 0.5353,
+   "f1": 0.4235,
+   "tp": 296,
+   "n_pred": 845,
+   "n_gold": 553
+  },
+  "PHONE": {
+   "p": 0.7067,
+   "r": 0.5676,
+   "f1": 0.6296,
+   "tp": 147,
+   "n_pred": 208,
+   "n_gold": 259
+  },
+  "ADDRESS": {
+   "p": 0.2727,
+   "r": 0.3782,
+   "f1": 0.3169,
+   "tp": 45,
+   "n_pred": 165,
+   "n_gold": 119
+  },
+  "BANK_ACCOUNT": {
+   "p": 0.3004,
+   "r": 0.5982,
+   "f1": 0.4,
+   "tp": 67,
+   "n_pred": 223,
+   "n_gold": 112
+  },
+  "PASSPORT": {
+   "p": 1.0,
+   "r": 0.3492,
+   "f1": 0.5176,
+   "tp": 22,
+   "n_pred": 22,
+   "n_gold": 63
+  },
+  "NATIONAL_ID": {
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "tp": 0,
+   "n_pred": 0,
+   "n_gold": 203
+  },
+  "TAX_ID": {
+   "p": 0.0,
+   "r": 0.0,
+   "f1": 0.0,
+   "tp": 0,
+   "n_pred": 0,
+   "n_gold": 63
+  }
+ },
+ "pii_free": {
+  "documents": 210,
+  "flagged": 130,
+  "false_spans": 199,
+  "flag_rate": 0.619,
+  "false_spans_per_100": 94.76
+ },
+ "breakdowns": {
+  "language": {
+   "bn": {
+    "p": 0.2906,
+    "r": 0.3234,
+    "f1": 0.3061,
+    "tp": 283,
+    "n_pred": 974,
+    "n_gold": 875
+   },
+   "en": {
+    "p": 0.6012,
+    "r": 0.5915,
+    "f1": 0.5963,
+    "tp": 294,
+    "n_pred": 489,
+    "n_gold": 497
+   }
+  },
+  "style": {
+   "native": {
+    "p": 0.5243,
+    "r": 0.3931,
+    "f1": 0.4493,
+    "tp": 388,
+    "n_pred": 740,
+    "n_gold": 987
+   },
+   "romanised": {
+    "p": 0.2614,
+    "r": 0.4909,
+    "f1": 0.3412,
+    "tp": 189,
+    "n_pred": 723,
+    "n_gold": 385
+   }
+  },
+  "document_type": {
+   "chat_sms": {
+    "p": 0.3489,
+    "r": 0.4416,
+    "f1": 0.3898,
+    "tp": 306,
+    "n_pred": 877,
+    "n_gold": 693
+   },
+   "email_letter": {
+    "p": 0.6,
+    "r": 0.3354,
+    "f1": 0.4303,
+    "tp": 54,
+    "n_pred": 90,
+    "n_gold": 161
+   },
+   "form": {
+    "p": 0.5401,
+    "r": 0.3657,
+    "f1": 0.4361,
+    "tp": 128,
+    "n_pred": 237,
+    "n_gold": 350
+   },
+   "support_chat": {
+    "p": 0.3436,
+    "r": 0.5298,
+    "f1": 0.4169,
+    "tp": 89,
+    "n_pred": 259,
+    "n_gold": 168
+   }
+  },
+  "domain": {
+   "banking": {
+    "p": 0.512,
+    "r": 0.5661,
+    "f1": 0.5377,
+    "tp": 107,
+    "n_pred": 209,
+    "n_gold": 189
+   },
+   "ecommerce": {
+    "p": 0.3272,
+    "r": 0.5071,
+    "f1": 0.3978,
+    "tp": 71,
+    "n_pred": 217,
+    "n_gold": 140
+   },
+   "education": {
+    "p": 0.5254,
+    "r": 0.3163,
+    "f1": 0.3949,
+    "tp": 31,
+    "n_pred": 59,
+    "n_gold": 98
+   },
+   "government": {
+    "p": 0.396,
+    "r": 0.3587,
+    "f1": 0.3764,
+    "tp": 118,
+    "n_pred": 298,
+    "n_gold": 329
+   },
+   "health": {
+    "p": 0.8947,
+    "r": 0.5397,
+    "f1": 0.6733,
+    "tp": 34,
+    "n_pred": 38,
+    "n_gold": 63
+   },
+   "housing": {
+    "p": 0.3684,
+    "r": 0.4,
+    "f1": 0.3836,
+    "tp": 42,
+    "n_pred": 114,
+    "n_gold": 105
+   },
+   "personal": {
+    "p": 0.2963,
+    "r": 0.5079,
+    "f1": 0.3743,
+    "tp": 32,
+    "n_pred": 108,
+    "n_gold": 63
+   },
+   "tax": {
+    "p": 0.2073,
+    "r": 0.1868,
+    "f1": 0.1965,
+    "tp": 17,
+    "n_pred": 82,
+    "n_gold": 91
+   },
+   "telecom": {
+    "p": 0.3165,
+    "r": 0.3968,
+    "f1": 0.3521,
+    "tp": 25,
+    "n_pred": 79,
+    "n_gold": 63
+   },
+   "travel": {
+    "p": 0.3333,
+    "r": 0.3286,
+    "f1": 0.3309,
+    "tp": 23,
+    "n_pred": 69,
+    "n_gold": 70
+   },
+   "work": {
+    "p": 0.4053,
+    "r": 0.4783,
+    "f1": 0.4387,
+    "tp": 77,
+    "n_pred": 190,
+    "n_gold": 161
+   }
+  },
+  "gen_config": {
+   "None": {
+    "p": 0.3944,
+    "r": 0.4206,
+    "f1": 0.4071,
+    "tp": 577,
+    "n_pred": 1463,
+    "n_gold": 1372
+   }
+  },
+  "romanised_by": {
+   "None": {
+    "p": 0.3944,
+    "r": 0.4206,
+    "f1": 0.4071,
+    "tp": 577,
+    "n_pred": 1463,
+    "n_gold": 1372
+   }
+  }
+ },
+ "id_type_recall": {
+  "NATIONAL_ID:birth_registration": {
+   "recall": 0.0,
+   "n": 63
+  },
+  "NATIONAL_ID:nid": {
+   "recall": 0.0,
+   "n": 140
+  },
+  "TAX_ID:tin": {
+   "recall": 0.0,
+   "n": 63
+  }
+ },
+ "bootstrap": {
+  "n": 1000,
+  "seed": 0,
+  "overlap_typed_f1_ci95": [
+   0.3842,
+   0.4302
+  ],
+  "pii_free_flag_rate_ci95": [
+   0.5531,
+   0.6857
+  ]
+ },
+ "by_form": {
+  "bangla": {
+   "p": 0.3745,
+   "r": 0.1918,
+   "f1": 0.2537,
+   "tp": 94,
+   "n_pred": 251,
+   "n_gold": 490
+  },
+  "english": {
+   "p": 0.6012,
+   "r": 0.5915,
+   "f1": 0.5963,
+   "tp": 294,
+   "n_pred": 489,
+   "n_gold": 497
+  },
+  "banglish": {
+   "p": 0.2614,
+   "r": 0.4909,
+   "f1": 0.3412,
+   "tp": 189,
+   "n_pred": 723,
+   "n_gold": 385
+  }
+ }
+}

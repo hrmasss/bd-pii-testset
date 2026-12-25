@@ -5,8 +5,9 @@
 
 Writes results/predictions/<name>.jsonl, one line per text: {"id", "spans": [{"start", "end", "label"}]},
 and results/predictions/<name>.meta.json with the tool versions and the time taken.
-Each tool's own labels are mapped to the seven labels of this set. A label with no match keeps
-the tool's name, so the scorer counts it only when labels are ignored.
+Each tool's own labels are mapped to the seven labels of this set. A label with no match becomes
+OTHER:<the tool's label>. The scorer counts those only when labels are ignored, and as false alarms
+on look-alike texts. Date labels become DATE, which the scorer leaves out: dates are not labelled here.
 """
 
 import argparse
@@ -57,16 +58,13 @@ def presidio():
         "US_PASSPORT": "PASSPORT",
         "US_ITIN": "TAX_ID",
         "DATE_TIME": "DATE",
-        "EMAIL_ADDRESS": "EMAIL",
-        "CREDIT_CARD": "PAYMENT_CARD",
-        "URL": "URL",
-        "IP_ADDRESS": "IP_ADDRESS",
-        "US_DRIVER_LICENSE": "DRIVERS_LICENSE",
     }
     engine = AnalyzerEngine()  # defaults: spaCy en_core_web_lg and the English recognisers
 
     def run(text):
-        return [(r.start, r.end, labels.get(r.entity_type, r.entity_type), r.score) for r in engine.analyze(text=text, language="en")]
+        return [
+            (r.start, r.end, labels.get(r.entity_type, "OTHER:" + r.entity_type), r.score) for r in engine.analyze(text=text, language="en")
+        ]
 
     return run, {"presidio-analyzer": version("presidio-analyzer"), "spacy": version("spacy"), "en_core_web_lg": version("en_core_web_lg")}
 
@@ -103,15 +101,12 @@ def privacy_filter():
         "private_phone": "PHONE",
         "private_address": "ADDRESS",
         "account_number": "BANK_ACCOUNT",
-        "private_email": "EMAIL",
-        "private_url": "URL",
         "private_date": "DATE",
-        "secret": "SECRET",
     }
     pipe = pipeline("token-classification", model=name, aggregation_strategy="simple", dtype="auto")
 
     def run(text):
-        return [(e["start"], e["end"], labels.get(e["entity_group"], e["entity_group"]), float(e["score"])) for e in pipe(text)]
+        return [(e["start"], e["end"], labels.get(e["entity_group"], "OTHER:" + e["entity_group"]), float(e["score"])) for e in pipe(text)]
 
     return run, {
         "model": name,
@@ -130,11 +125,10 @@ def banglakit():
         "bd_phone": "PHONE",
         "bd_landline": "PHONE",
         "bd_passport": "PASSPORT",
-        "email": "EMAIL",
     }
 
     def run(text):
-        return [(d.start, d.end, labels.get(str(d.kind), str(d.kind)), 1.0) for d in scan(text)]  # bn-BD, every confidence
+        return [(d.start, d.end, labels.get(str(d.kind), "OTHER:" + str(d.kind)), 1.0) for d in scan(text)]  # bn-BD, every confidence
 
     return run, {"banglakit": version("banglakit"), "settings": "scan(text), locale bn-BD, min_confidence low (defaults)"}
 

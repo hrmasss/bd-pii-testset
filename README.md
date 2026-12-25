@@ -50,6 +50,7 @@ python third_party/indicpiidetx/score.py --gold data/bd_pii.jsonl --pred my_pred
 | Detector | Texts | P | R | F1 | F1 Bangla | F1 English | F1 Banglish | Found, any label | Look-alike texts flagged |
 |---|---|---|---|---|---|---|---|---|---|
 | Regex baseline (this repo) | 756 | 0.911 | 0.483 | 0.631 | 0.613 | 0.627 | 0.660 | 0.510 | 23 of 210 |
+| Presidio | 756 | 0.394 | 0.421 | 0.407 | 0.254 | 0.596 | 0.341 | 0.630 | 130 of 210 |
 <!-- /results -->
 
 How to read it:
@@ -58,8 +59,10 @@ How to read it:
   labelled value can be matched once.
 - "Found, any label" is recall when the label is ignored. It is the fairer column for tools that have no
   label for, say, a TIN.
-- "Look-alike texts flagged" is how many of the texts with no personal data got at least one prediction
-  with one of the seven labels, or with a label of the tool's own that has no match.
+- "Look-alike texts flagged" is how many of the 210 texts with no personal data got at least one prediction.
+- A tool's label with no match among the seven (Presidio's `US_DRIVER_LICENSE`, for one) is kept under the
+  tool's own name. It counts in "Found, any label" and as a flag on a look-alike text. Date labels are the
+  exception: dates are not labelled in this set, so date predictions are left out of all scoring.
 - The regex baseline was written for this set by the same hand as the generator. Its high scores on numbers
   show that the shapes are regular, not that regexes solve the problem. It finds no names and no addresses.
 - Azure AI Language and a prompted LLM are not in the table. Both need paid keys.
