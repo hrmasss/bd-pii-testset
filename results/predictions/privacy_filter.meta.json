@@ -1,0 +1,8 @@
+{
+ "model": "openai/privacy-filter",
+ "transformers": "5.27.1",
+ "torch": "2.16.0+cpu",
+ "decoding": "transformers pipeline, aggregation_strategy simple",
+ "texts": 756,
+ "seconds": 117.2
+}

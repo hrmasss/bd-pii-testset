@@ -53,21 +53,26 @@ python third_party/indicpiidetx/score.py --gold data/bd_pii.jsonl --pred my_pred
 | banglakit | 756 | 0.909 | 0.371 | 0.527 | 0.515 | 0.511 | 0.561 | 0.388 | 23 of 210 |
 | Presidio | 756 | 0.394 | 0.421 | 0.407 | 0.254 | 0.596 | 0.341 | 0.630 | 130 of 210 |
 | GLiNER multi PII | 756 | 0.666 | 0.869 | 0.754 | 0.793 | 0.786 | 0.661 | 0.877 | 112 of 210 |
+| openai/privacy-filter | 756 | 0.442 | 0.592 | 0.506 | 0.520 | 0.595 | 0.378 | 0.870 | 163 of 210 |
 <!-- /results -->
 
 How to read it:
 
 - P, R and F1 count a prediction as right when it overlaps a labelled value and has the same label. Each
-  labelled value can be matched once.
+  labelled value can be matched once, so a tool that reports one address in three pieces gets one hit and
+  two false alarms.
 - "Found, any label" is recall when the label is ignored. It is the fairer column for tools that have no
   label for, say, a TIN.
 - "Look-alike texts flagged" is how many of the 210 texts with no personal data got at least one prediction.
 - A tool's label with no match among the seven (Presidio's `US_DRIVER_LICENSE`, for one) is kept under the
   tool's own name. It counts in "Found, any label" and as a flag on a look-alike text. Date labels are the
   exception: dates are not labelled in this set, so date predictions are left out of all scoring.
-- The regex baseline was written for this set by the same hand as the generator. Its high scores on numbers
+- The regex baseline was written for this set, with the generator's number shapes in view. Its high scores on numbers
   show that the shapes are regular, not that regexes solve the problem. It finds no names and no addresses.
 - Azure AI Language and a prompted LLM are not in the table. Both need paid keys.
+- Only GLiNER, which takes the label names as prompts, and the two rule based tools can name a national ID.
+  Presidio and privacy-filter have no such label, so their P, R and F1 are held down by design. Read their
+  "Found, any label" column.
 - These are scores on template based, unchecked text. See the limits in the dataset card.
 
 Per label numbers, exact match scores and confidence intervals are in `results/scores/`.
@@ -101,8 +106,16 @@ Settings, as written in `bdpii/detect.py` and recorded next to each prediction f
   prompts (person, phone number, address, national id number, birth registration number, tax
   identification number, passport number, bank account number).
 - **openai/privacy-filter**: revision `7ffa9a04`, through the transformers 5.27.1 token classification
-  pipeline with `aggregation_strategy="simple"`, on CPU. Its `account_number` label is mapped to
-  `BANK_ACCOUNT`. It has no label for a national ID, a TIN or a passport number.
+  pipeline with `aggregation_strategy="simple"`, weights in bfloat16 as shipped, on CPU. Its
+  `account_number` label is mapped to `BANK_ACCOUNT`. It has no label for a national ID, a TIN or a
+  passport number, and reports most of them as `account_number`.
+
+All five ran on all 756 texts, on a 6 core CPU with no GPU. The slowest, privacy-filter, took about two
+minutes and 3.2 GB of memory.
+
+On the machine that produced the table the link was slow, so the spaCy wheel and the two model files were
+fetched ahead of time with a resumable downloader. The two model files were checked against the SHA-256
+that Hugging Face publishes. The commands are otherwise as run.
 
 The same clean-up is applied to every tool's output: spaces are trimmed from span edges, of two overlapping
 predictions the one with the higher score is kept, and same-label predictions separated only by spaces are
