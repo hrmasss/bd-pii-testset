@@ -3,11 +3,12 @@
     uv run python -m bdpii.report
 
 Reads results/predictions/*.jsonl, scores each with the IndicPIIDetX scorer (third_party/indicpiidetx/score.py)
-and writes results/RESULTS.md and results/scores/<name>.json. A detector that ran on a sample is scored
+and writes results/RESULTS.md, results/scores/<name>.json and the table in the README. A detector that ran on a sample is scored
 on that sample only.
 """
 
 import json
+import re
 import sys
 
 from bdpii.check import LABELS, read
@@ -66,6 +67,11 @@ def main():
             (out / f"{name}.json").write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
             table += row(title, result)
     (ROOT / "results" / "RESULTS.md").write_text(table, encoding="utf-8")
+    readme = ROOT / "README.md"  # the README shows the same table, between two markers
+    pattern = r"(<!-- results -->\n).*?(<!-- /results -->)"
+    readme.write_text(
+        re.sub(pattern, lambda m: m.group(1) + table + m.group(2), readme.read_text(encoding="utf-8"), flags=re.S), encoding="utf-8"
+    )
     print(table)
 
 
